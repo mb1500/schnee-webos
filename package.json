@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "Erster Schnee als LG webOS TV App",
+  "license": "MIT",
   "scripts": {
     "check-node": "node tools/check-node.js",
     "package": "node tools/check-node.js && ares-package app -o dist",

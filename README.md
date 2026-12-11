@@ -131,3 +131,10 @@ npm run docs                # erzeugt docs/html/index.html
   keine Daten und lädt nichts aus dem Internet.
 - `npm audit` meldet Schwachstellen in Abhängigkeiten der webOS-CLI. Sie betreffen
   nur das Entwicklungswerkzeug, nicht das App-Paket.
+
+## Lizenz
+
+[MIT](LICENSE), Copyright (c) 2026 Michael Biener.
+
+Die Noten in `app/musik.js` stammen aus einer CC0-Quelle (siehe Abschnitt Musik)
+und sind davon unabhängig frei verwendbar.
