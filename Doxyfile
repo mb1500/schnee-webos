@@ -1,0 +1,36 @@
+# Doxygen-Konfiguration für „Erster Schnee“
+# Erzeugen:  doxygen Doxyfile   (oder: npm run docs)
+# Ergebnis:  docs/html/index.html
+#
+# Doxygen liest kein JavaScript. tools/js2doxygen.py übersetzt die
+# Doxygen-Kommentare in schnee.js vorher in C-ähnliche Deklarationen.
+
+PROJECT_NAME           = "Erster Schnee"
+PROJECT_BRIEF          = "Schneefall mit Luftströmung für LG webOS TV"
+PROJECT_NUMBER         = 0.1.0
+OUTPUT_DIRECTORY       = docs
+OUTPUT_LANGUAGE        = German
+INPUT_ENCODING         = UTF-8
+
+INPUT                  = README.md app/schnee.js
+FILE_PATTERNS          = *.js *.md
+USE_MDFILE_AS_MAINPAGE = README.md
+EXTENSION_MAPPING      = js=C
+FILTER_PATTERNS        = *.js="python3 tools/js2doxygen.py"
+OPTIMIZE_OUTPUT_FOR_C  = YES
+MARKDOWN_SUPPORT       = YES
+
+EXTRACT_ALL            = NO
+EXTRACT_STATIC         = YES
+SOURCE_BROWSER         = NO
+INLINE_SOURCES         = NO
+SHOW_INCLUDE_FILES     = NO
+SORT_MEMBER_DOCS       = NO
+
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_TREEVIEW      = YES
+HAVE_DOT               = NO
+
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO

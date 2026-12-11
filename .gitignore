@@ -1,0 +1,7 @@
+node_modules/
+dist/
+docs/html/
+# Sicherungskopien
+*.bak
+# nicht Teil der App
+Preisliste_2023.cleaned.pdf

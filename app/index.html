@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erster Schnee</title>
+<style>
+/* TV-Fassung: 1920×1080, Bedienung mit Magic Remote (Zeiger) oder Pfeiltasten.
+   Bewusst ohne inset, gap bei Flexbox, clamp()/max()/env(): ältere webOS-Browser (Chromium 38/53) kennen sie nicht. */
+/* Farben: Himmel #0b1424/#1d2b44, Flocke #f4f7fb, Boden #e9eef5, Text #c9d4e4, gedimmt #8796ae.
+   Bewusst ohne CSS-Variablen: webOS 3.x (Chromium 38) kennt sie nicht. */
+html, body { height: 100%; margin: 0; }
+html, body, canvas { -webkit-user-select: none; user-select: none; }
+body {
+  background: #0b1424;
+  background: linear-gradient(#0b1424, #1d2b44);
+  color: #c9d4e4;
+  overflow: hidden;
+  font-family: "LG Smart UI", "Museo Sans", Menlo, Consolas, monospace;
+}
+canvas { position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+/* Sicherer Bereich: TVs schneiden am Rand bis zu 5 % ab */
+.caption {
+  position: fixed; left: 96px; right: 96px; top: 64px;
+  pointer-events: none; z-index: 2;
+}
+h1 {
+  margin: 0 0 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-size: 88px;
+  letter-spacing: -0.01em;
+  color: #f4f7fb;
+}
+.meta { font-size: 24px; letter-spacing: 0.06em; text-transform: uppercase; color: #8796ae; }
+.meta span { color: #c9d4e4; }
+.controls {
+  position: fixed; z-index: 3; right: 96px; bottom: 64px;
+  display: flex; justify-content: flex-end;
+}
+button {
+  font: inherit; font-size: 24px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: #0b1424; background: #e9eef5;
+  border: 0; border-radius: 999px; padding: 18px 32px; margin-left: 20px; cursor: pointer;
+  display: flex; align-items: center;
+  opacity: 0.8;
+  -webkit-transition: transform 120ms, opacity 120ms; transition: transform 120ms, opacity 120ms;
+}
+button:hover, button:focus { opacity: 1; outline: none; transform: scale(1.08); box-shadow: 0 0 0 4px #f4f7fb, 0 0 32px rgba(244, 247, 251, 0.45); }
+button:disabled { opacity: 0.35; transform: none; box-shadow: none; cursor: default; }
+/* Punkt in der Farbe der passenden Fernbedienungstaste */
+.key { width: 18px; height: 18px; border-radius: 50%; margin-right: 12px; flex: none; }
+.key.r { background: #e5484d; } .key.g { background: #3fb36b; }
+.key.y { background: #f2c94c; } .key.b { background: #4c8df2; }
+/* Notensymbol statt Farbpunkt: Musik schaltet die Play/Pause-Taste */
+.key.note { width: auto; height: auto; font-style: normal; font-size: 26px; line-height: 18px; }
+</style>
+</head>
+<body>
+<!-- Zeichenfläche für Flocken und Schneedecke (Vollbild) -->
+<canvas id="c"></canvas>
+<!-- Titel und Infozeile; Werte in den <span> setzt schnee.js -->
+<div class="caption">
+  <h1>Es schneit.</h1>
+  <div class="meta">
+    Neuschnee <span id="depth">0,0</span> cm · Stärke <span id="level">×1</span> · <span id="count">0</span> Flocken · <span id="fps">–</span> fps<br>
+    Mit dem Zeiger der Magic Remote kreisen für Wirbel
+  </div>
+</div>
+<!-- Buttons; Reihenfolge = Reihenfolge der Pfeiltasten-Navigation.
+     Farbpunkt = passende Farbtaste der Fernbedienung (rot, grün, gelb, blau),
+     Musik = Play/Pause-Taste. -->
+<div class="controls">
+  <button id="less" type="button"><i class="key r"></i>Weniger</button>
+  <button id="more" type="button"><i class="key g"></i>Mehr Schnee</button>
+  <button id="melt" type="button"><i class="key y"></i>Tauen</button>
+  <button id="gust" type="button"><i class="key b"></i>Windstoß</button>
+  <button id="music" type="button"><i class="key note">&#9834;</i>Musik aus</button>
+</div>
+
+<!-- Logik: Strömung, Flocken, Schneedecke, Eingabe. Dokumentation siehe schnee.js bzw. docs/ -->
+<script src="schnee.js"></script>
+<!-- Spieluhr-Musik „Leise rieselt der Schnee“, siehe musik.js -->
+<script src="musik.js"></script>
+</body>
+</html>

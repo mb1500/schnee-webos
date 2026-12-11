@@ -1,0 +1,22 @@
+{
+  "name": "schnee-webos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Erster Schnee als LG webOS TV App",
+  "scripts": {
+    "check-node": "node tools/check-node.js",
+    "package": "node tools/check-node.js && ares-package app -o dist",
+    "install-tv": "node tools/check-node.js && ares-install -d glotze dist/de.biener.schnee_0.1.0_all.ipk",
+    "launch": "node tools/check-node.js && ares-launch -d glotze de.biener.schnee",
+    "inspect": "node tools/check-node.js && ares-inspect -d glotze de.biener.schnee --open",
+    "docs": "doxygen Doxyfile",
+    "arch": "npx -y likec4@1.61.1 start docs/architektur",
+    "arch-check": "npx -y likec4@1.61.1 validate docs/architektur"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "^3.2.6"
+  },
+  "engines": {
+    "node": ">=18 <22"
+  }
+}

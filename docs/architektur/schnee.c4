@@ -1,0 +1,289 @@
+// LikeC4-Modell der App „Erster Schnee“ (LG webOS TV).
+// Ansehen:  npx likec4 start docs/architektur
+// Prüfen:   npx likec4 validate docs/architektur
+
+specification {
+  element person {
+    style {
+      shape person
+      color green
+    }
+  }
+  element system
+  element geraet {
+    notation 'Gerät'
+    style {
+      shape mobile
+      color slate
+    }
+  }
+  element plattform {
+    notation 'Plattform / Laufzeit'
+    style {
+      color slate
+    }
+  }
+  element app {
+    style {
+      shape browser
+    }
+  }
+  element modul {
+    notation 'Modul (Teil von schnee.js bzw. musik.js)'
+    style {
+      color sky
+    }
+  }
+  element datei {
+    notation 'Datei im App-Paket'
+    style {
+      shape storage
+      color muted
+    }
+  }
+  element werkzeug {
+    notation 'Entwicklungswerkzeug'
+    style {
+      color amber
+    }
+  }
+  element extern {
+    notation 'Externe Quelle (nur zur Entwicklungszeit)'
+    style {
+      color gray
+      border dashed
+    }
+  }
+
+  tag sparfassung
+  tag es5
+}
+
+model {
+
+  zuschauer = person 'Zuschauer' {
+    description 'Schaut dem Schnee zu, rührt mit dem Zeiger, schaltet Musik und Stärke.'
+  }
+  entwickler = person 'Entwickler' {
+    description 'Baut das Paket und spielt es per Developer Mode auf den Fernseher.'
+  }
+
+  remote = geraet 'LG Magic Remote' {
+    description 'Zeiger (kommt als Mausbewegung an), Pfeiltasten, OK, Farbtasten, Play/Pause, Zurück.'
+  }
+
+  fernseher = system 'LG-Fernseher „glotze“' {
+    description 'webOS 3.9, Developer Mode aktiv. Erreichbar per SSH (Port 9922, Benutzer prisoner).'
+    technology 'webOS 3.9'
+
+    wam = plattform 'Web App Manager' {
+      description 'Startet Web-Apps aus /usr/palm/applications; Browser-Engine Chromium 38. Liefert Tasten- und Zeigerereignisse.'
+      technology 'Chromium 38'
+    }
+    canvasApi = plattform 'Canvas 2D' {
+      description 'Zeichenfläche; auf dem TV vermutlich ohne Grafikbeschleunigung, daher halbe Auflösung.'
+    }
+    webAudio = plattform 'Web Audio API' {
+      description 'Oszillatoren und Lautstärkehüllkurven für die Spieluhr.'
+    }
+
+    schneeApp = app 'Erster Schnee' {
+      #es5
+      description 'Schneefall mit Luftströmung, Schneedecke und Spieluhr-Musik. ID de.biener.schnee.'
+      technology 'HTML, CSS, JavaScript (ES5)'
+
+      appinfo = datei 'appinfo.json' {
+        description 'App-ID, Version, Icons, Startbild, Auflösung 1920×1080, disableBackHistoryAPI.'
+      }
+      oberflaeche = datei 'index.html' {
+        description 'Titel, Infozeile (Schneehöhe, Stärke, Flocken, fps), fünf Buttons. Feste Farbwerte statt CSS-Variablen.'
+        technology 'HTML, CSS'
+      }
+
+      eingabe = modul 'Eingabe' {
+        description 'Zeiger → moveTo()/stir(); Tasten → onKey(): Pfeile wechseln den Fokus, Farbtasten lösen Aktionen aus, Zurück beendet.'
+        technology 'schnee.js'
+      }
+      steuerung = modul 'Stärke & Aktionen' {
+        description 'setLevel() (×1 … ×32), Tauen, Windstoß gust(). Aktualisiert Buttons und Anzeige.'
+        technology 'schnee.js'
+      }
+      stroemung = modul 'Luftströmung' {
+        #sparfassung
+        description 'Grobes Gitter (TV: 30 px, sonst 20 px). Stable Fluids: advect → confine → project → decay.'
+        technology 'schnee.js'
+      }
+      flocken = modul 'Flocken' {
+        description 'Folgen mit Trägheit Grundwind, Strömung und Taumeln. Drei Tiefen­ebenen über z. Höchstens MAX_FLAKES.'
+        technology 'schnee.js'
+      }
+      decke = modul 'Schneedecke' {
+        description 'Höhenprofil aus 4-px-Säulen: Landung erhöht, Abrutschen glättet, starke Bodenwirbel wirbeln auf.'
+        technology 'schnee.js'
+      }
+      schleife = modul 'Frame-Schleife' {
+        description 'tick() per requestAnimationFrame. Zeitschritt an echte Framedauer gekoppelt (keine Zeitlupe bei wenig fps).'
+        technology 'schnee.js'
+      }
+      qualitaet = modul 'Sparfassung & Bremse' {
+        #sparfassung
+        description 'Erkennt webOS am User-Agent: halbe Zeichenauflösung, gröberes Gitter, Quadrate statt Kreise, max. 4000 Flocken. Unter 30 fps Obergrenze schrittweise −20 % (min. 700).'
+        technology 'schnee.js'
+      }
+      spieluhr = modul 'Spieluhr' {
+        description '„Leise rieselt der Schnee“, eine Strophe in Schleife. Planer alle 150 ms, Ton = Sinus + Oberton mit Ausklingen. Play/Pause schaltet, pausiert im Hintergrund.'
+        technology 'musik.js'
+      }
+    }
+  }
+
+  pc = system 'Entwickler-PC' {
+    description 'Linux, Node 20 (Node 22 bringt die webOS-CLI zum Absturz).'
+
+    aresCli = werkzeug 'webOS CLI (ares-*)' {
+      description 'ares-package (minifiziert, baut .ipk), ares-install, ares-launch, ares-inspect, ares-setup-device.'
+      technology '@webos-tools/cli'
+    }
+    nodeCheck = werkzeug 'check-node.js' {
+      description 'Bricht npm-Befehle ab, wenn Node nicht 18–20 ist. Schützt die Geräteliste ~/.webos/tv/novacom-devices.json.'
+      technology 'Node.js'
+    }
+    doxygen = werkzeug 'Doxygen + js2doxygen.py' {
+      description 'Erzeugt die Code-Dokumentation aus den Kommentaren in schnee.js.'
+    }
+    ipk = datei 'de.biener.schnee_0.1.0_all.ipk' {
+      description 'App-Paket in dist/.'
+    }
+  }
+
+  commons = extern 'Wikimedia Commons' {
+    description '„Leise rieselt der Schnee.mid“ von Rabanus Flavus, CC0 1.0. Noten einmalig übernommen; die App lädt nichts aus dem Internet.'
+  }
+
+  // --- Beziehungen: Bedienung -----------------------------------------
+  zuschauer -> remote 'bedient'
+  remote -> wam 'Zeiger, Tasten' {
+    technology 'Bluetooth/Funk'
+  }
+  wam -> schneeApp 'startet, liefert Ereignisse'
+  wam -> appinfo 'liest beim Start'
+  wam -> oberflaeche 'lädt'
+  wam -> eingabe 'mousemove, keydown, cursorStateChange'
+  wam -> spieluhr 'keydown (Play/Pause), visibilitychange'
+
+  // --- Beziehungen innerhalb der App ---------------------------------
+  oberflaeche -> eingabe 'Button-Klicks'
+  oberflaeche -> spieluhr 'Button „Musik“'
+  eingabe -> stroemung 'stir(): Kraft aus Zeigerbewegung'
+  eingabe -> steuerung 'Farbtasten, OK'
+  steuerung -> flocken 'Sollmenge ändern (resize)'
+  steuerung -> decke 'Tauen: leeren'
+  steuerung -> stroemung 'Windstoß: Kreiswirbel'
+  steuerung -> oberflaeche 'Stärke, Flockenzahl, Button-Zustand'
+  schleife -> stroemung '1. fortschreiben'
+  schleife -> flocken '2. bewegen, 3. zeichnen'
+  schleife -> decke '4. aufwirbeln, 5. glätten, zeichnen'
+  schleife -> oberflaeche '6. Schneehöhe, fps'
+  schleife -> qualitaet 'fps je Sekunde'
+  flocken -> stroemung 'liest Geschwindigkeit (sample)'
+  flocken -> decke 'Landung erhöht Säule'
+  decke -> stroemung 'liest Bodenwirbel'
+  decke -> flocken 'Aufwirbeln setzt Flocken in die Luft'
+  qualitaet -> flocken 'senkt MAX_FLAKES'
+  qualitaet -> canvasApi 'Zeichenauflösung'
+  flocken -> canvasApi 'zeichnet'
+  decke -> canvasApi 'zeichnet'
+  spieluhr -> webAudio 'plant Töne'
+
+  // --- Beziehungen: Entwicklung --------------------------------------
+  entwickler -> aresCli 'npm run package / install-tv / launch'
+  entwickler -> doxygen 'npm run docs'
+  aresCli -> nodeCheck 'vorher geprüft'
+  aresCli -> ipk 'baut'
+  aresCli -> wam 'installiert und startet' {
+    technology 'SSH/SFTP, Port 9922'
+  }
+  spieluhr -> commons 'Notenquelle (CC0)' {
+    style {
+      line dotted
+    }
+  }
+}
+
+views {
+
+  view index {
+    title 'Systemkontext'
+    description 'Wer und was mit der App zu tun hat.'
+    include
+      zuschauer,
+      entwickler,
+      remote,
+      fernseher,
+      pc,
+      commons
+    autoLayout TopBottom
+  }
+
+  view fernseher of fernseher {
+    title 'Auf dem Fernseher'
+    description 'Plattform des TVs und die App als Ganzes.'
+    include
+      *,
+      remote,
+      zuschauer
+    exclude pc
+    autoLayout TopBottom
+  }
+
+  view app of schneeApp {
+    title 'Aufbau der App'
+    description 'Module in schnee.js und musik.js, Dateien im Paket, genutzte Browser-APIs.'
+    include
+      *,
+      wam,
+      canvasApi,
+      webAudio,
+      commons
+    style element.tag = #sparfassung {
+      color amber
+    }
+    autoLayout TopBottom
+  }
+
+  view entwicklung of pc {
+    title 'Bauen und Ausliefern'
+    description 'Vom Quelltext zum installierten Paket.'
+    include
+      *,
+      entwickler,
+      wam,
+      schneeApp
+    autoLayout LeftRight
+  }
+
+  dynamic view frame {
+    title 'Ein Frame (tick)'
+    description 'Ablauf eines Bildes, ca. 60-mal pro Sekunde (auf dem TV weniger, mit größerem Zeitschritt).'
+    schleife -> stroemung 'advect, confine, project, decay'
+    schleife -> flocken 'bewegen'
+    flocken -> stroemung 'Geschwindigkeit an Flockenposition'
+    flocken -> decke 'gelandet: Säule erhöhen, Flocke neu oben'
+    flocken -> canvasApi 'nach Tiefe gruppiert zeichnen'
+    schleife -> decke 'aufwirbeln (jeder 2. Frame), glätten'
+    decke -> canvasApi 'Schneedecke zeichnen'
+    schleife -> oberflaeche 'Schneehöhe, fps'
+    schleife -> qualitaet 'unter 30 fps? Flocken −20 %'
+  }
+
+  dynamic view bedienung {
+    title 'Wirbel mit der Magic Remote'
+    zuschauer -> remote 'Zeiger im Kreis bewegen'
+    remote -> wam 'Zeigerposition'
+    wam -> eingabe 'mousemove'
+    eingabe -> stroemung 'stir(): Kraft im Umkreis von ca. 70 px'
+    schleife -> stroemung 'Wirbelverstärkung und Projektion machen daraus einen Wirbel'
+    flocken -> stroemung 'Flocken folgen dem Wirbel'
+    decke -> stroemung 'starker Bodenwirbel trägt Schnee ab'
+  }
+}
