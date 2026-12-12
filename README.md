@@ -6,6 +6,16 @@ und starke Wirbel wirbeln liegenden Schnee wieder auf.
 
 Zielplattform: LG webOS TV (Web-App) ab webOS 3.x (Chromium 38), daher nur ES5 und keine CSS-Variablen. Läuft auch in jedem Desktop-Browser.
 
+![Schneefall mit Schneedecke bei Stärke ×32](docs/screenshots/schneedecke.jpg)
+
+| Start (Stärke ×1) | Wirbel mit dem Zeiger | Pfeiltasten (Fokus auf „Tauen“) |
+|---|---|---|
+| ![Start](docs/screenshots/start.jpg) | ![Wirbel](docs/screenshots/wirbel.jpg) | ![Bedienung](docs/screenshots/bedienung.jpg) |
+
+<sub>Aufgenommen im Desktop-Browser (1920 × 1080, verkleinert). Auf dem Fernseher
+läuft die Sparfassung mit halber Zeichenauflösung und weniger Flocken.
+Neu erzeugen: `npm run screenshots`.</sub>
+
 ## Bedienung
 
 | Eingabe | Wirkung |
@@ -36,6 +46,7 @@ schnee-webos/
 │   └── splash.png       1920 × 1080, Startbild
 ├── tools/js2doxygen.py  Doxygen-Filter für JavaScript
 ├── tools/check-node.js  bricht npm-Befehle bei ungeeigneter Node-Version ab
+├── tools/screenshots.mjs  erzeugt die Screenshots in docs/screenshots/
 ├── docs/architektur/    LikeC4-Architekturmodell
 ├── Doxyfile             Doxygen-Konfiguration
 └── package.json         webOS-CLI und Kurzbefehle
@@ -131,6 +142,11 @@ npm run docs                # erzeugt docs/html/index.html
   keine Daten und lädt nichts aus dem Internet.
 - `npm audit` meldet Schwachstellen in Abhängigkeiten der webOS-CLI. Sie betreffen
   nur das Entwicklungswerkzeug, nicht das App-Paket.
+
+## Spenden
+
+Die App ist kostenlos. Wer sich trotzdem bedanken möchte, kann gern per PayPal
+an **elena.biener@gmx.net** spenden. Vielen Dank!
 
 ## Lizenz
 

@@ -12,7 +12,8 @@
     "inspect": "node tools/check-node.js && ares-inspect -d glotze de.biener.schnee --open",
     "docs": "doxygen Doxyfile",
     "arch": "npx -y likec4@1.61.1 start docs/architektur",
-    "arch-check": "npx -y likec4@1.61.1 validate docs/architektur"
+    "arch-check": "npx -y likec4@1.61.1 validate docs/architektur",
+    "screenshots": "node --experimental-websocket tools/screenshots.mjs"
   },
   "devDependencies": {
     "@webos-tools/cli": "^3.2.6"
